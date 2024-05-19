@@ -3,7 +3,8 @@ To integrate with the Steam API we are using the [GodotSteam](https://godotsteam
 
 ## Basic Configuration
 The setup and configuration of the Steam API is done withing the `res://multiplayer/steamManager/steamManager.gd` file
-### `live_mode`
+
+### Live Mode
 the constant boolean `live_mode` allows you to switch the program between two different steam app id's each has benefits and drawbacks 
 - `live_mode = true`: The game runs with our own app id: `2899410` 
     - This enables all features: Multiplayer, Achievements, Leaderboards, Stats and Steam Controllers 
