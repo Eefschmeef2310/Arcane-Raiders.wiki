@@ -13,7 +13,22 @@ the constant boolean `live_mode` allows you to switch the program between two di
     - Every steam account secretly owns this game which means that its the easiest way to test the game with those outside our group
     - Drawback: because we cant configure Spacewar in Steamworks most of the features are disabled and/or can cause issues (Achievements, Leaderboards, Stats and Steam Controllers )
 
-## Multiplayer
+## Online Multiplayer
+The P2P multiplayer is implemented in `res://multiplayer/serverBrowser/serverBrowser.gd`
+It should be noted that GodotSteam handles the creating the connection between players but once it is established all netcode is handed over to Godot's inbuilt multiplayer systems 
+### Creating Lobbies
+```gdscript
+var peer = SteamMultiplayerPeer.new()
+---
+peer.create_lobby(SteamMultiplayerPeer.LOBBY_TYPE_PUBLIC)
+multiplayer.multiplayer_peer = peer
+```
+### Joining Lobbies
+```gdscript
+peer.connect_lobby(id)
+multiplayer.multiplayer_peer = peer
+```
+
 
 ## Achievements
 Unlocks the provided achievement for the client’s account
@@ -41,6 +56,8 @@ SteamManager.download_stat_float(stat_name : String) -> float
 ```
 
 ## Steam Input
+Steam also provides systems for managing a range of different controller types AND potentially translating any controller to something supported by our game. In addition it may allow us to use more advanced controller features like lightbar support and haptic feedback
+- Ethan is working on this at the moment, I will update the docs accordingly -tom
 
 # Quiver Analytics [(Website)](https://quiver.dev/analytics/)
 Quiver is an analytics service for Godot, It is currently implemented in the project but not in use
@@ -53,11 +70,26 @@ Analytics.add_event("Completed level", {"level": 2, "usedSpecialPower": false}) 
 Where `event_name` is a string and `properties` is an optional dictionary of key value pair
 
 # Multiplayer Input
+The [Multiplayer Input Addon](https://github.com/matjlars/godot-multiplayer-input) provides support for handling multiple unique input methods controlling the game at once in whatever configuration is needed 
+```gdscript
+# rather than using:
+Input.is_action_pressed("jump")
+# we are using:
+MultiplayerInput.is_action_pressed(device, "jump")
+```
+## What is `device`?
+`device` is an `int` representing the connected controller you are listening for
+```
+-2  : Any active controller/keyboard
+-1  : Keyboard and mouse
+0-7 : Up to 8 connected controllers
+```
 
 # Exporting
-- Export templates
-- steam api file
-## Windows
-## Linux
-- appid file
-## Mac?
+Since we are using a custom build of the engine we need to do some slightly different steps to properly export the game
+- Export Templates - In the export settings the "Custom Templates" (Debug and Release) need to be set to the matching templates from the GodotSteam package, If you need them they are available alongside the download for the MultiplayerPeerBuild we are using: [Download GodotSteam MultiplayerPeerBuild](https://github.com/GodotSteam/GodotSteam/releases/tag/v4.8-mp)
+- Steam API File - it is also important that the steam api file corresponding to the operating system you are exporting for is present next to the exported executable file
+    - Windows: `steam_api64.dll`
+    - Linux: `libsteam_api.so`
+        - On Linux builds there is sometimes an issue where steam cant init with the app_id in the code and instead needs it to be put in an external file `steam_appid.txt` alongside the executable. This file should only have the app id and nothing else
+    - Mac: ???
