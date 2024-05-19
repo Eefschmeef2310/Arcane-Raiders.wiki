@@ -1,6 +1,16 @@
-# Steam
+# Steam 
+To integrate with the Steam API we are using the [GodotSteam](https://godotsteam.com/) library
 
 ## Basic Configuration
+The setup and configuration of the Steam API is done withing the `res://multiplayer/steamManager/steamManager.gd` file
+### `live_mode`
+the constant boolean `live_mode` allows you to switch the program between two different steam app id's each has benefits and drawbacks 
+- `live_mode = true`: The game runs with our own app id: `2899410` 
+    - This enables all features: Multiplayer, Achievements, Leaderboards, Stats and Steam Controllers 
+    - Drawback: Players bust "own" a key for the game to be able to connect to steam
+- `live_mode = false`: The game runs with the debug app id "Spacewar": `480`
+    - Every steam account secretly owns this game which means that its the easiest way to test the game with those outside our group
+    - Drawback: because we cant configure Spacewar in Steamworks most of the features are disabled and/or can cause issues (Achievements, Leaderboards, Stats and Steam Controllers )
 
 ## Multiplayer
 
