@@ -16,10 +16,29 @@ the constant boolean `live_mode` allows you to switch the program between two di
 ## Multiplayer
 
 ## Achievements
+Unlocks the provided achievement for the client’s account
+```gdscript
+SteamManager.upload_acheivement(acheievement_name : String) 
+```
 
 ## Leaderboards
+```gdscript
+SteamManager.upload_leaderboard(score, keep_best, details, handle)
+```
+`score` - the score itself to be uploaded (ie, score, floor reached)
+`keep_best : bool` - should the player's high score only update if it's higher than their previous one?
+`details` - extra integers which we can use for 'basically anything'
+`handle` - name of the leaderboard to apply this score to
 
 ## Stats
+Stats may be int’s or float’s, they are tracked per player and can be used alongside achievements - (ie to unlock something when player does something x amount of times)
+```gdscript
+SteamManager.upload_stat_int(stat_name : String, stat_value : int)
+SteamManager.upload_stat_float(stat_name : String, stat_value : float)
+
+SteamManager.download_stat_int(stat_name : String) -> int
+SteamManager.download_stat_float(stat_name : String) -> float
+```
 
 ## Steam Input
 
