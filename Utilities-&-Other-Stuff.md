@@ -50,6 +50,7 @@ Quiver is an analytics service for Godot, It is currently implemented in the pro
 Analytics.add_event(event_name, properties) # Basic event syntax
 Analytics.add_event("Completed level", {"level": 2, "usedSpecialPower": false}) # real use example
 ```
+Where `event_name` is a string and `properties` is an optional dictionary of key value pair
 
 # Multiplayer Input
 
