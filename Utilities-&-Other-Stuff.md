@@ -31,7 +31,7 @@ multiplayer.multiplayer_peer = peer
 ### Leaving Lobbies
 Leaving lobbies is one of the few poorly explained things in the official Godot documentation. In order to properly leave it is important to set the `multiplayer.multiplayer_peer` to a new `OfflineMultiplayerPeer` object rather than null.
 > Setting `multiplayer_peer` to null causes Local mode to break as the game continues trying to get the peer id from a null value
-```
+```gdscript
 multiplayer.multiplayer_peer = OfflineMultiplayerPeer.new()
 ```
 
