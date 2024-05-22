@@ -1,5 +1,9 @@
+# Game Manager 
+`game_manager.gd` is mainly used to store global information to be accessed by other nodes, notable:
+- Tracks the multiplayer mode which can be checked with `isLocal()` and `isOnline()` 
+- Tracking connected controllers 
 # Castle Climb
-Castle climb is the main "game manager esq" node. It manages the players, enemy spawning, floor generation and difficulty
+Castle climb is the main node for managing each run of the game. It manages the players, enemy spawning, floor generation and difficulty
 
 Scene Structure:
 ![[Pasted image 20240520131530.png]]
@@ -62,24 +66,81 @@ When a player attempts to cast a spell, the `SpellManager` autoload creates a `S
 The `SpellManager` is also responsible for handling reactions in the `get_reaction(element_1, element_2)`
 ## Tower Generation
 Currently the tower is quite hardcoded to a format shown in `castle_climb` ![[Pasted image 20240522131349.png]]
-## Enemies
-- `EnemyManager` Autoload - maintains a dictionary of all the available enemies 
+ 
 # Entities
-base entity class
-
+`entity.gd` is the base entity class that other entities such as the player and enemies inherit from.
+This class manages everything that is common to all entities such as;
+- Tracking and managing health
+- processing knockback/attraction
+- processing elements - and checking for/creating reactions
 ## Players
 Extends Entity, Players are managed through a number of scripts in the `res://moving_entities/player/` directory
 - `player.gd` - manages player state, casting spells, dashing
 	- Also manages death and reviving players, invincibility, and setting the device that controls the player 
-- `player_input.gd` - manages player input from a variety of control schemes, passed to `player.gd` where it actually does things 
-- ==`player_movement.gd` - unused script?, replaced by player_input.gd==
+- `player_input.gd` - manages player input from a variety of control schemes, passed to `player.gd` where it actually does things
 - `player_hurtbox.gd` - calls signals when entities collide with the player 
 - `player_dash_trail.gd` - manages the trail that appears when the player dashes 
 - `spell_direction.gd` - makes the spell indicator point in the direction the player is looking 
 
-Networking player movement is done through a MutliplayerSyncroniser while spells, dashing and some other actions are done with `rpc()` calls in the `player.gd` script
+Networking player movement is done through a `MutiplayerSyncroniser` while spells, dashing and some other actions are done with `rpc()` calls in the `player.gd` script
+## Enemies
+Base class: `EnemyEntity`, manages:
+- Movement/Pathfinding
+- Casting enemy spells/abilities/attacks 
+- Dashing
 
+
+Also Notable
+- `EnemyManager` Autoload - maintains a dictionary of all the available enemies, used by `castle_climb` to manage spawning them
 # Audio
-- `AudioManager` Autoload
+- The `audio_manager.gd` autoload is a global used to manage all music and sound effects in the game 
+- Notably it will seamlessly fade between tracks upon in game events - starting battle, ending battle, starting boss
+- Audio settings save/load are implemented in `player_preference_manager.gd` 
 
 # Netcode
+There are two parts to the games netcode:
+1. The GodotSteam implementation that creates the connections between players - This is detailed more [on the Utilities page](dsa)
+2. The inbuilt Godot multiplayer system that works once the players are connected - this will be detailed below:
+
+## Godot Multiplayer System
+
+### RPC()
+Once you are connected to other players you gain the ability to use special `rpc()` functions. This allows you to make code that can be setup to only be callable from the host, or a variety of other configurations. The annotation is placed above any function and can take a variety of arguments:
+```gdscript
+@rpc(mode, sync, transfer_mode)
+func your_function_goes_here():
+	print("Hiiii")
+```
+
+`mode`:
+- `"authority"`: Only the multiplayer authority (the server) can call remotely.
+- `"any_peer"`: Clients are allowed to call remotely. Useful for transferring user input.
+`sync`:
+- `"call_remote"`: The function will not be called on the local peer.
+- `"call_local"`: The function can be called on the local peer. Useful when the server is also a player.
+`transfer_mode`:
+- `"unreliable"` Packets are not acknowledged, can be lost, and can arrive at any order.
+- `"unreliable_ordered"` Packets are received in the order they were sent in. This is achieved by ignoring packets that arrive later if another that was sent after them has already been received. Can cause packet loss if used incorrectly.
+- `"reliable"` Resend attempts are sent until packets are acknowledged, and their order is preserved. Has a significant performance penalty.
+### Authority
+Using `multiplayer_authority` is a very good way of setting the ownership of nodes to each player so that the can only control their own and not other players!
+- Checking authority: `is_multiplayer_authority()`
+- Setting authority: `set_multiplayer_authority(peer_id)`
+> The id of the current client can be obtained with `multiplayer.get_unique_id()`
+### Checking if you're the server
+If something should only be run on the server `multiplayer.is_server()` can be used to check if you are the host
+
+--- 
+
+Further godot multiplayer documentation is available here: https://docs.godotengine.org/en/stable/tutorials/networking/high_level_multiplayer.html , Note there are [some exceptions](dsa) to the advice on this page
+## Our Usage
+In Arcane Raiders rpc functions and normal functions are used selectively such that the server makes all of the "decisions" such as picking the seed, picking what map to spawn and picking what enemies to spawn. Then these "decisions" are sent to the peers where they are processed
+
+
+- `lobbyCardManager.gd` - 
+    - `setValues()` - can be called by anyone and runs on everyone, used to tell everyone what a player has changed their lobby selections to
+    - `resendValues()` - almost identical to `setValues()`, used to send updates to everyone when things haven't changed but the data is needed anyway. For example: when a new player joins the lobby they need to be told what everyone else is set to
+    - `UpdateDisplay()` - is only run locally to update the display of all the player cards to match the choices learnt in `setValues()` and `resendValues()`
+- `castle_climb.gd` 
+    - `setup_from_parent_multiplayer_lobby()` is setup to only be callable on the host but runs on all the clients so that they all load the data from their own version of the multiplayer lobby (rather than sending *all* of the data from the lobby over the network, if everything's gone well this should be redundant since the lobby should be in sync for all players)
+    - `start_next_floor()` uses an `is_multiplayer_authority()` check so that it only runs on the host. Makes all the decisions about what the next room to spawn is then uses a  `MultiplayerSpawner` to spawn it on all the peers  
