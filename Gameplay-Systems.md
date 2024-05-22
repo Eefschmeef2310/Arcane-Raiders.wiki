@@ -6,7 +6,8 @@
 Castle climb is the main node for managing each run of the game. It manages the players, enemy spawning, floor generation and difficulty
 
 Scene Structure:
-![[https://i.imgur.com/bz9irIv.png]]
+
+[[https://i.imgur.com/bz9irIv.png]]
 ## Key Functions
 ### `setup_from_parent_multiplayer_lobby()`
 - Called by the multiplayer lobby in `StartGame()` 
