@@ -43,7 +43,8 @@ Other Functions:
 - Spawns spells in `spawn_spot`s
 ## PlayerData 
 During the game all player variables are stored in `PlayerData` objects under the main `CastleClimb` node
- ![[Pasted image 20240520132029.png]] 
+
+[[https://i.imgur.com/ihhSRhy.png]] 
 This class stores all the information the players need to track:
 - Health
 - Spells (+ spell state, cooldowns)
@@ -66,7 +67,9 @@ When a player attempts to cast a spell, the `SpellManager` autoload creates a `S
 
 The `SpellManager` is also responsible for handling reactions in the `get_reaction(element_1, element_2)`
 ## Tower Generation
-Currently the tower is quite hardcoded to a format shown in `castle_climb` ![[Pasted image 20240522131349.png]]
+Currently the tower is quite hardcoded to a format shown in `castle_climb` 
+
+[[https://i.imgur.com/WLA9JTc.png]]
  
 # Entities
 `entity.gd` is the base entity class that other entities such as the player and enemies inherit from.
