@@ -138,7 +138,7 @@ If something should only be run on the server `multiplayer.is_server()` can be u
 
 Further godot multiplayer documentation is available here: https://docs.godotengine.org/en/stable/tutorials/networking/high_level_multiplayer.html , Note there are [some exceptions such as leaving lobbies](https://github.com/Eefschmeef2310/Arcane-Raiders/wiki/Utilities-&-Other-Stuff#leaving-lobbies) to the advice on this page
 ## Our Usage
-In Arcane Raiders rpc functions and normal functions are used selectively such that the server makes all of the "decisions" such as picking the seed, picking what map to spawn and picking what enemies to spawn. Then these "decisions" are sent to the peers where they are processed
+In Arcane Raiders rpc functions and normal functions are used selectively such that the server makes all of the "decisions" such as picking the seed, picking what map to spawn and picking what enemies to spawn. Then these "decisions" are sent to the peers where they are processed, here are some key examples:
 
 
 - `lobbyCardManager.gd` - 
