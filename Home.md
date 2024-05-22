@@ -5,9 +5,10 @@ This should hopefully help all the team members understand how all the parts of 
 ![Arcane Raiders Logo](https://img.itch.zone/aW1nLzE1NjAyMjExLnBuZw==/347x500/GHy865.png)
 
 ## Completed Pages
+[Gameplay Systems](https://github.com/Eefschmeef2310/Arcane-Raiders/wiki/Gameplay-Systems)
+
 [Utilities & Other Stuff](https://github.com/Eefschmeef2310/Arcane-Raiders/wiki/Utilities-&-Other-Stuff)
 
 ## TODO
 [Other Systems](https://github.com/Eefschmeef2310/Arcane-Raiders/wiki/Other-Systems)
 
-[Gameplay Systems](https://github.com/Eefschmeef2310/Arcane-Raiders/wiki/Gameplay-Systems)
