@@ -67,9 +67,16 @@ When a player attempts to cast a spell, the `SpellManager` autoload creates a `S
 
 The `SpellManager` is also responsible for handling reactions in the `get_reaction(element_1, element_2)`
 ## Tower Generation
-Currently the tower is quite hardcoded to a format shown in `castle_climb` 
-
+The configuration of the tower is mostly managed by the inspector variables under "Sector Data" in the `castle_climb.tscn` scene.
+- Total floors: The total amount of floors that will be in the tower, the "win room" is loaded when the current floor equals this value
+- Shop floors: an array of ints, when the current floor matches one of these, a show will be spawned instead
+- Boss floors: int array, like shop floors, randomly picks a boss floor to spawn when current floor matches something in this array
+- Enemy sets: the enemy types that get spawned on each floor is dependent on the variable `enemy_types_per_floor` in the `castle_climb.gd` script (it is not shown in the inspector):
 [[https://i.imgur.com/WLA9JTc.png]]
+
+### Sectors
+The tower is also divided into multiple "sectors", the start of each of these sectors can be set in the `sector_start_floors` array just like shop and boss floors. When one of these floors are reached, the sector increases. Currently these all align with shop rooms.
+The sector is used to determine what gradient map to use on the level tilemap which are defined in `sector_gradient_maps` and `sector_gradient_saturations`
  
 # Entities
 `entity.gd` is the base entity class that other entities such as the player and enemies inherit from.
